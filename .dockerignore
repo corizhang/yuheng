@@ -1,0 +1,25 @@
+# 构建上下文排除敏感与本地生成内容；.gitignore 与 .dockerignore 各自独立生效
+.git
+.gitignore
+private
+node_modules
+**/node_modules
+**/dist
+coverage
+data
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.log
+*.tmp
+.env
+.env.*
+*.scan.*
+scan-report.*
+.DS_Store
+Thumbs.db
+.idea
+.vscode

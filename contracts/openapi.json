@@ -1,0 +1,63 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "余衡（YUHENG）工程骨架 API",
+    "version": "1.0.0",
+    "description": "W0-B 有限工程骨架唯一人工维护契约：仅提供版本化健康检查，不含任何正式财务功能。"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "服务与数据库迁移健康状态",
+        "tags": [
+          "system"
+        ],
+        "responses": {
+          "200": {
+            "description": "服务与本地 SQLite 迁移元数据均正常",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HealthResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "service",
+          "apiVersion",
+          "schemaVersion"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "service": {
+            "type": "string",
+            "const": "yuheng-server"
+          },
+          "apiVersion": {
+            "type": "string",
+            "const": "v1"
+          },
+          "schemaVersion": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  }
+}
