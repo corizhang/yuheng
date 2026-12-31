@@ -1,0 +1,38 @@
+# 密钥与真实配置
+.env
+.env.*
+!.env.example
+
+# 依赖与构建产物
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# 本地数据库及其侧文件（不得提交真实账本）
+data/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db-journal
+*.db-wal
+*.db-shm
+
+# 日志与临时文件
+*.log
+tmp/
+*.tmp
+
+# 私有交付材料、扫描证据与本地私有目录（不得进入公开仓库）
+private/
+*.scan.*
+scan-report.*
+
+# 编辑器与系统文件
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

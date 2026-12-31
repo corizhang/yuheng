@@ -1,0 +1,20 @@
+# 余衡（YUHENG）W0-B 单实例 Compose 候选草案
+# 状态：未验证（DEFERRED）。未拉取镜像、未构建、未启动容器；生产可用性未承诺。
+# 仅绑定本机回环地址，持久数据使用独立命名卷；不包含任何真实密钥或生产地址。
+
+services:
+  yuheng:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    environment:
+      YUHENG_PORT: "8787"
+      YUHENG_DB_PATH: /app/data/yuheng.db
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - yuheng-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  yuheng-data:
