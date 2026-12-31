@@ -37,13 +37,35 @@ npm run build
 
 ## 本地运行（仅回环）
 
+配置通过**进程环境变量**传入。`.env.example` 仅作为环境变量名称与默认值的参考示例：当前服务端启动脚本直接运行 `node dist/server/src/index.js`，只读取 `process.env`，**不会自动加载 `.env` 文件**（也未引入 dotenv 等加载器），因此复制 `.env.example` 为 `.env` 不会生效，请勿依赖该方式。
+
+默认配置（不设置任何环境变量时）：
+
+- 监听地址固定为 `127.0.0.1`，不提供公网监听
+- 端口 `8787`
+- SQLite 路径 `./data/yuheng.db`（相对启动目录）
+
+在 Windows Git Bash 中启动（在命令前内联传入环境变量，仅使用合成临时路径，不接触真实账本）：
+
 ```bash
-cp .env.example .env   # 示例配置仅含回环默认值，不含任何密钥
-npm start              # 服务端默认监听 http://127.0.0.1:8787
-npm run dev:web        # 另一个终端启动 Vite，监听 http://127.0.0.1:5173，/api 代理到 8787
+YUHENG_PORT=8787 YUHENG_DB_PATH="${TMPDIR:-/tmp}/yuheng-skeleton-demo/yuheng.db" npm start
 ```
 
-健康检查：
+在 Windows PowerShell 中启动（先设置当前会话环境变量再启动）：
+
+```powershell
+$env:YUHENG_PORT = '8787'
+$env:YUHENG_DB_PATH = Join-Path $env:TEMP 'yuheng-skeleton-demo\yuheng.db'
+npm start
+```
+
+另开终端启动 Web 开发服务器（`npm run dev:web`，监听 `127.0.0.1:5173`，`/api` 代理到 `127.0.0.1:8787`）：
+
+```bash
+npm run dev:web
+```
+
+健康检查（服务端默认监听 `127.0.0.1:8787`）：
 
 ```bash
 curl http://127.0.0.1:8787/api/v1/health
@@ -57,8 +79,9 @@ curl http://127.0.0.1:8787/api/v1/health
 
 说明：
 
-- 服务端固定绑定 `127.0.0.1`，不提供公网监听；`YUHENG_PORT` 与 `YUHENG_DB_PATH` 可覆盖端口与 SQLite 路径（默认 `./data/yuheng.db`）。
+- 服务端固定绑定 `127.0.0.1`；`YUHENG_PORT` 与 `YUHENG_DB_PATH` 只在启动时通过上述 shell 环境变量覆盖端口与 SQLite 路径（默认端口 `8787`、默认路径 `./data/yuheng.db`）。上面的示例仅指定私有临时目录下的合成数据库路径，不代表需要创建或使用真实账本。
 - `web` 的构建产物由 `vite preview`（默认 `127.0.0.1:4173`）预览时同样通过本地代理访问 `/api`；生产静态托管与反向代理尚未验证。
+- Vite 的 `/api` 代理固定指向 `http://127.0.0.1:8787`，**不会自动跟随 `YUHENG_PORT` 变化**；如改用其他端口，请同步修改 `web/vite.config.ts` 的代理配置或自行确认前端访问地址。
 - 本阶段没有任何认证、用户或写入接口；请勿将本地开发服务暴露到不受信网络。
 
 ## 契约与数据约定

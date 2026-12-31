@@ -107,6 +107,31 @@ export function runMigrations(
     }
   }
 
+  // F01：在执行任何待应用迁移 SQL 之前，已应用记录必须严格对应当前排序迁移文件列表的完整前缀。
+  // 允许未来版本编号合法跳号（如 0001、0003），但拒绝向已应用历史中插入更低版本、漏记中间版本或倒序补执行。
+  if (appliedRows.length > migrations.length) {
+    throw new Error(
+      `迁移历史不一致：已应用记录数（${appliedRows.length}）超过当前迁移文件数（${migrations.length}）`,
+    );
+  }
+  for (let index = 0; index < appliedRows.length; index += 1) {
+    const appliedRow = appliedRows[index];
+    const expectedFile = migrations[index];
+    if (
+      appliedRow === undefined ||
+      expectedFile === undefined ||
+      appliedRow.version !== expectedFile.version
+    ) {
+      const appliedLabel =
+        appliedRow === undefined ? '无' : `${appliedRow.version}_${appliedRow.name}.sql`;
+      const expectedLabel =
+        expectedFile === undefined ? '无' : `${expectedFile.version}_${expectedFile.name}.sql`;
+      throw new Error(
+        `迁移顺序不一致：已应用记录必须构成当前排序迁移文件的完整前缀（第 ${index + 1} 项应为 ${expectedLabel}，实际为 ${appliedLabel}）；拒绝在已应用历史中插入历史版本或倒序补执行`,
+      );
+    }
+  }
+
   const appliedVersions = new Set(appliedRows.map((row) => row.version));
   const insertMigration = db.prepare(
     'INSERT INTO schema_migrations (version, name, checksum, applied_at) VALUES (?, ?, ?, ?)',
